@@ -135,15 +135,40 @@ void board_print(const board_t *b){
 	printf("%s", buffer.data);
 	string_p_destroy(&buffer);
 }
-//TODO: --
+/*
+ * expansao das células reveladas
+ */
 void board_flood_fill(board_t *b, int x, int y) {
 	cell_t *c=board_get_cell(b,x,y);
 	if(!c||c->revelada||c->tem_bandeira) return;
+	c->revelada = true;
+	
+	if(c->minas_vizinhas==0){
+		for (int dy=-1; dy<=1; dy++) {
+			for(int dx=-1; dx<=1;dx++) {
+				if(dx==0 && dy==0) continue;
+				board_flood_fill(b,x+dx, y+dy);
+			}
+		}
 }
+
+
 /*
  * clicar em coordenada
  */
-int board_reveal_cell(board_t *b, int x, int y) {}
+int board_reveal_cell(board_t *b, int x, int y) {
+	cell_t *c=board_get_cell(b,x,y);
+	if(!c||c->revelada||c->tem_bandeira) return -1;
+
+	if(c->tem_mina == true){
+		c->revelada = true;
+		return 1;
+	} else {
+		board_flood_fill(b,x,y);
+	}
+	return 0;
+}
+//	TODO:
 /*
  * colocar bandeira; se a celula ja foi revelada, nao pode
  * se ja tinha bandeira, tira
