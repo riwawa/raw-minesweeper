@@ -53,7 +53,7 @@ static inline void* arena_alloc(arena_t *arena, size_t req_len){
 	size_t a = _Alignof(max_align_t);
 	size_t inicio = (arena->len+a-1) & ~(a-1);
 
-	if(inicio>arena->capacidade || req_len>arena_capacidade-inicio) {
+	if(inicio>arena->capacidade || req_len>arena->capacidade-inicio) {
 		arena->error=arena_error_alloc;
 		return NULL;
 	}

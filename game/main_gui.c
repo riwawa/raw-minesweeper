@@ -15,7 +15,7 @@
 #define ROSTO_Y  15
 #define ROSTO_L  26
 
-typedef enum { PRONTO, JOGANDO, PERDEU, VENCEU } estado_t;
+typedef enum { MENU, PRONTO, JOGANDO, PERDEU, VENCEU } estado_t;
 typedef enum { SORRISO, SURPRESO, MORTO, OCULOS } rosto_t;
 
 typedef struct {
@@ -344,7 +344,26 @@ static bool no_rosto(const jogo_t *j, int mx, int my)
 
 	return SDL_PointInRect(&p, &r);
 }
+static const SDL_Rect BOTOES[3] = {
+	{32, 40, 100, 30}, {32, 90, 100, 30}, {32, 140, 100, 30}
+};
 
+static const int NIVEIS[3][3] = {
+	{9, 9, 10}, {16, 16, 40}, {30, 16, 99}
+};
+
+static void desenhar_menu(const jogo_t *j)
+{
+	ret(0, 0, largura_janela(j), altura_janela(j), CINZA);
+
+	for (int i = 0; i < 3; i++) {
+		SDL_Rect r = BOTOES[i];
+
+		moldura(r.x, r.y, r.w, r.h, 2, BRANCO, ESCURO);
+		numero(r.x + 42, r.y + 7, i + 1);
+	}
+	SDL_RenderPresent(ren);
+}
 static void desenhar(const jogo_t *j, bool segurando, int mx, int my)
 {
 	int w = largura_janela(j);
@@ -352,7 +371,10 @@ static void desenhar(const jogo_t *j, bool segurando, int mx, int my)
 	int px = -1, py = -1;
 	bool ativo = j->estado == PRONTO || j->estado == JOGANDO;
 	bool na_celula = segurando && ativo && na_grade(j, mx, my, &px, &py);
-
+	
+	if(j->estado==MENU) {
+		desenhar_menu(j);return;
+	}
 	ret(0, 0, w, h, CINZA);
 	ret(0, 0, w, 3, BRANCO);
 	ret(0, 0, 3, h, BRANCO);
@@ -429,7 +451,7 @@ int main(int argc, char **argv)
 	SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
 
 	dificuldade(&j, win, 9, 9, 10);
-
+	j.estado=MENU;
 	bool rodando = true;
 	bool segurando = false;
 	SDL_Event e;
@@ -451,6 +473,16 @@ int main(int argc, char **argv)
 					dificuldade(&j, win, 30, 16, 99);
 				else if (k == SDLK_F2 || k == SDLK_n)
 					novo_jogo(&j);
+				else if(j.estado==MENU) {
+					if(e.type!=SDL_MOUSEBUTTONUP||e.button.button!=SDL_BUTTON_LEFT) continue;
+
+					SDL_Point p ={e.button.x/ESCALA, e.button.y \ ESCALA};
+					for(int i = 0 ; i<3;i++)
+						if(SDL_PointInRect(&p, &BOTOES[i])) {
+							dificuldade(&j,win,NIVEIS[i][0], NIVEIS[i][1], NIVEIS[i][2]);
+							break;
+						}
+				}
 			} else if (e.type == SDL_MOUSEBUTTONDOWN) {
 				int mx = e.button.x / ESCALA;
 				int my = e.button.y / ESCALA;
