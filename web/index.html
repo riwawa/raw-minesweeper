@@ -4,12 +4,28 @@
 <meta charset="utf-8">
 <title>raw minesweeper</title>
 <style>
-  body { background: #3a6ea5; margin: 40px; display: flex; justify-content: center; }
+  body { background: #3a6ea5; margin: 0; overflow: hidden; }
+  canvas {
+    position: fixed; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    image-rendering: pixelated;
+  }
 </style>
 </head>
 <body>
 <canvas id="canvas" tabindex="0" oncontextmenu="return false"></canvas>
-<script>var Module = { canvas: document.getElementById('canvas') };</script>
+<script>
+  var canvas = document.getElementById('canvas');
+  var Module = { canvas: canvas };
+
+  /* amplia o canvas para ocupar 90% da tela, em qualquer nivel */
+  function ajustar() {
+    if (canvas.width === 300 && canvas.height === 150) return;  /* jogo ainda nao abriu */
+    var s = 0.9 * Math.min(innerWidth / canvas.width, innerHeight / canvas.height);
+    canvas.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+  }
+  setInterval(ajustar, 100);
+</script>
 <script src="game.js"></script>
 </body>
 </html>
