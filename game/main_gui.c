@@ -473,16 +473,16 @@ int main(int argc, char **argv)
 					dificuldade(&j, win, 30, 16, 99);
 				else if (k == SDLK_F2 || k == SDLK_n)
 					novo_jogo(&j);
-				else if(j.estado==MENU) {
-					if(e.type!=SDL_MOUSEBUTTONUP||e.button.button!=SDL_BUTTON_LEFT) continue;
+			}else if(j.estado==MENU) {
+				if(e.type!=SDL_MOUSEBUTTONUP||e.button.button!=SDL_BUTTON_LEFT) continue;
 
-					SDL_Point p ={e.button.x/ESCALA, e.button.y \ ESCALA};
+				SDL_Point p ={e.button.x/ESCALA, e.button.y / ESCALA};
 					for(int i = 0 ; i<3;i++)
 						if(SDL_PointInRect(&p, &BOTOES[i])) {
 							dificuldade(&j,win,NIVEIS[i][0], NIVEIS[i][1], NIVEIS[i][2]);
 							break;
 						}
-				}
+				
 			} else if (e.type == SDL_MOUSEBUTTONDOWN) {
 				int mx = e.button.x / ESCALA;
 				int my = e.button.y / ESCALA;
