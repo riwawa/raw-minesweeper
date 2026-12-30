@@ -8,7 +8,7 @@
 #include <time.h>
 
 bool board_init(board_t *b, arena_t *arena, int largura, int altura, int minas){
-	if(!b || largura<=0 || altura<=0) return false;
+	if(!b || largura<=0 || altura<=0||minas<0||minas>=largura*altura) return false;
 	b->largura = largura;
 	b->altura = altura;
 	b->total_minas = minas;
@@ -24,11 +24,12 @@ bool board_init(board_t *b, arena_t *arena, int largura, int altura, int minas){
 	for (int y = 0; y < altura; y++) {
 		for (int x = 0; x<largura; x++) {
 			cell_t *celula = arena_alloc(arena, sizeof(cell_t));
+			if(!celula) return false;
 			celula->tem_mina= false;
 			celula->revelada= false;
 			celula->tem_bandeira= false;
 			celula->minas_vizinhas=0;
-			hash_table_insert(b->celulas, x, y, celula);
+			if(!hash_table_insert(b->celulas, x, y, celula)) return false;
 		}
 	} 
 
@@ -126,10 +127,10 @@ void board_print(const board_t *b){
 			} else if(!c->revelada) {
                                 string_append(&buffer, " . ");
 			} else if (c->tem_mina) {
-				string_append(&buffer, " 💣 ");	
+				string_append(&buffer, "💣 ");	
 			} else if(c->minas_vizinhas >0) {
 				char temp_num[16];
-				snprintf(temp_num, sizeof(temp_num), "%d ", c->minas_vizinhas);
+				snprintf(temp_num, sizeof(temp_num), " %d ", c->minas_vizinhas);
 				string_append(&buffer, temp_num);
 			}
 			else {
@@ -144,7 +145,7 @@ void board_print(const board_t *b){
 /*
  * expansao das células reveladas
  */
-void board_flood_fill(board_t *b, int x, int y) {
+static void board_flood_fill(board_t *b, int x, int y) {
 	cell_t *c=board_get_cell(b,x,y);
 	if(!c||c->revelada||c->tem_bandeira) return;
 	c->revelada = true;

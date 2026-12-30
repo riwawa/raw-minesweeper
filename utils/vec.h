@@ -1,3 +1,5 @@
+#pragma once
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -110,5 +112,5 @@ static inline void vec_print(vec_t *vec) {
 		printf("%d", vec->dados[i]);
 		if(i<vec->len-1) {printf(", ");}
 	}
-	printf("]\\n");
+	printf("]\n");
 }

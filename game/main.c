@@ -2,6 +2,8 @@
 #include <stdbool.h>
 #include "../utils/arena.h"
 #include "board.h"
+#include <stdlib.h>
+#include <time.h>
 
 int main(void) {
 	// 1\. SELEÇÃO DE NÍVEL / DIFICULDADE 
@@ -34,8 +36,12 @@ int main(void) {
 			printf("valores invalidos! encerando..");return 1;
 		} 
 	}
+	srand((unsigned int)time(NULL));
 	arena_t *arena = arena_init(2*1024*1024); //2mb
-
+	if(arena==NULL) {
+		fprintf(stderr, "rawmine: sem memoria\n");
+		return 1;
+	}	
 	board_t b;
 	if(!board_init(&b, arena, largura, altura, minas)) {
 		printf("ERRO: falha ao inicializar o tabuleiro na memória");
@@ -57,9 +63,11 @@ int main(void) {
 		printf("Comando ('r x y' para revelar ou 'f x y' para bandeira): "); 
 		char acao; 
 		int x, y;
-		if (scanf(" %c %d %d", &acao, &x, &y) != 3) { 
-			printf("Entrada invalida! Tente novamente.\\n"); 
-			continue; 
+		int n = scanf(" %c %d %d", &acao, &x, &y);
+		if(n==EOF) break;
+		if(n!=3) {
+			printf("Entrada invalida! Tente novamente.\n");
+			continue;
 		}
 		if(acao=='r' || acao == 'R'){
 			int resultado =  board_reveal_cell(&b,x,y);

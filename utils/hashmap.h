@@ -21,7 +21,7 @@ typedef struct {
 } hashmap_t;
 
 static inline uint64_t hash_coord(int x, int y) {
-	return (uint64_t)((x*31)+y);
+	return ((uint64_t)(uint32_t)x<<32) | (uint32_t)y;
 }
 
 
@@ -54,7 +54,7 @@ static inline void print_table(hashmap_t *h){
 }
 
 static inline bool hash_table_insert(hashmap_t *map, int x, int y, void *val){
-	if(!map || map->capacidade == 0) return 1;
+	if(!map || map->capacidade == 0) return false;
 	uint64_t key = hash_coord(x,y);
 	size_t index = key%map->capacidade;
 
@@ -88,7 +88,7 @@ static inline void *hashmap_get(hashmap_t *map, int x, int y){
 }
 
 static inline void hashmap_destroy(hashmap_t *map){
-	if(!map || map->buckets)return;
+	if(!map || !map->buckets)return;
 	for(size_t i = 0 ; i < map->capacidade ; i++) {
 		hashmap_entry_t *entry = map->buckets[i];
 		while(entry!=NULL) {

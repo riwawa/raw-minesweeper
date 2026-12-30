@@ -41,21 +41,25 @@ static inline int arena_p_init(arena_t *arena, size_t r){
 static inline arena_t *arena_init(size_t capacidade){
 	arena_t *arena = malloc(sizeof(arena_t));
 	if(arena==NULL) return NULL;
-	arena_p_init(arena,capacidade);
+	if(arena_p_init(arena,capacidade)!=0) {
+		free(arena);
+		return NULL;
+	}
 	return arena;
 }
 
 // 2. alocacao do espaco já reservado	
 static inline void* arena_alloc(arena_t *arena, size_t req_len){
-	size_t espaco_livre = arena->capacidade - arena->len;
-	if(espaco_livre < req_len){
-		arena->error = arena_error_alloc;
+	size_t a = _Alignof(max_align_t);
+	size_t inicio = (arena->len+a-1) & ~(a-1);
+
+	if(inicio>arena->capacidade || req_len>arena_capacidade-inicio) {
+		arena->error=arena_error_alloc;
 		return NULL;
 	}
-	void *endereco = arena->bump_pointer;
-	arena->bump_pointer+=req_len;
-	arena->len+=req_len;
-	return endereco;
+	arena->len=inicio+req_len;
+	arena->bump_pointer=arena->reserva+arena->len;
+	return arena->reserva+inicio;
 }
 // reset e destroy
 // limpeza para reuso; descartar os allocs

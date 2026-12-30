@@ -21,6 +21,7 @@ typedef struct {
 
 // ciclo de vida
 static inline int string_p_init(string_t *string, size_t capacidade) {
+	if(capacidade==0) capacidade= 1;
 	string->capacidade = capacidade;
 	string->len = 0;
 	string->data = malloc(capacidade);
