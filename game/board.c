@@ -12,7 +12,7 @@ bool board_init(board_t *b, arena_t *arena, int largura, int altura, int minas){
 	b->largura = largura;
 	b->altura = altura;
 	b->total_minas = minas;
-
+	b->casas_seguras_restantes = (altura*largura) - minas;
 	size_t capacidade = largura*altura;
 	b->celulas = arena_alloc(arena, sizeof(hashmap_t));
 
@@ -95,7 +95,7 @@ void board_calcular_vizinhos(board_t *b){
 void board_print(const board_t *b){
 	if(!b) return;
 	string_t buffer;
-	string_p_init(&buffer, 256);
+	string_p_init(&buffer, 512);
 	
 	string_append(&buffer, "    ");
 
@@ -105,7 +105,13 @@ void board_print(const board_t *b){
 		string_append(&buffer, temp);
 	}
 	string_push_char(&buffer, '\n');
-
+	
+	string_append(&buffer, "    +");
+	for(int x=0; x<b->largura;x++) {
+		string_append(&buffer, "---");
+	}
+	string_push_char(&buffer, '\n');
+	
 	// desenhar mapa
 	for (int y=0; y<b->altura; y++) {
 		char temp[16];
@@ -116,18 +122,18 @@ void board_print(const board_t *b){
 			cell_t *c = board_get_cell(b,x,y);
 			// exibicao das celulas
 			if(c->tem_bandeira) {
-				string_append(&buffer, "⚑ ");
+				string_append(&buffer, " ⚑ ");
 			} else if(!c->revelada) {
-                                string_append(&buffer, ". ");
+                                string_append(&buffer, " . ");
 			} else if (c->tem_mina) {
-				string_append(&buffer, "💣 ");	
+				string_append(&buffer, " 💣 ");	
 			} else if(c->minas_vizinhas >0) {
 				char temp_num[16];
 				snprintf(temp_num, sizeof(temp_num), "%d ", c->minas_vizinhas);
 				string_append(&buffer, temp_num);
 			}
 			else {
-				string_append(&buffer, " ");
+				string_append(&buffer, "   ");
 			}
 		}
 	string_push_char(&buffer, '\n');
@@ -142,7 +148,7 @@ void board_flood_fill(board_t *b, int x, int y) {
 	cell_t *c=board_get_cell(b,x,y);
 	if(!c||c->revelada||c->tem_bandeira) return;
 	c->revelada = true;
-	
+	b->casas_seguras_restantes -=1;
 	if(c->minas_vizinhas==0){
 		for (int dy=-1; dy<=1; dy++) {
 			for(int dx=-1; dx<=1;dx++) {
@@ -150,8 +156,8 @@ void board_flood_fill(board_t *b, int x, int y) {
 				board_flood_fill(b,x+dx, y+dy);
 			}
 		}
+	}
 }
-
 
 /*
  * clicar em coordenada
@@ -168,15 +174,21 @@ int board_reveal_cell(board_t *b, int x, int y) {
 	}
 	return 0;
 }
-//	TODO:
 /*
- * colocar bandeira; se a celula ja foi revelada, nao pode
- * se ja tinha bandeira, tira
+ * muda o estado da bandeira
  */
-void board_toggle_flag(board_t *b, int x, int y) {}
+void board_toggle_flag(board_t *b, int x, int y) {
+	cell_t *c = board_get_cell(b,x,y);
+	if(!c || c->revelada==true) return;
+
+	c->tem_bandeira = !c->tem_bandeira;
+}
 /*
  * verificar vitoria do jogador
  * se tiver pelo menos uma celula sem mina E nao foi revelada;
  * continua jogo
  */
-bool board_check_win(const board_t *b) {}
+bool board_check_win(const board_t *b) {
+	if(!b) return false;
+	return b->casas_seguras_restantes ==0;
+}

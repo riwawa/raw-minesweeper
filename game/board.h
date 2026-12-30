@@ -9,7 +9,7 @@ typedef struct {
 	int largura;
 	int altura;
 	int total_minas;
-
+	int casas_seguras_restantes;
 	hashmap_t *celulas;
 }board_t;
 
